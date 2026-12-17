@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>3SVK Certificate Verification</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 550px; margin: 40px auto; padding: 20px; color: #222; }
+    h2 { color: #0b5394; margin-bottom: 4px; }
+    .sub { font-size: 13px; color: #666; margin-bottom: 20px; }
+    input { width: 70%; padding: 10px; font-size: 15px; border: 1px solid #ccc; border-radius: 4px; }
+    button { padding: 10px 16px; font-size: 15px; background: #0b5394; color: #fff; border: none; border-radius: 4px; cursor: pointer; }
+    .card { margin-top: 20px; padding: 16px; border-radius: 6px; border: 1px solid #ddd; display: none; }
+    .valid { background: #e8f5e9; border-color: #2e7d32; }
+    .invalid { background: #ffebee; border-color: #c62828; }
+  </style>
+</head>
+<body>
+  <h2>3SVK Certificate Verification</h2>
+  <div class="sub">MSME: UDYAM-TS-20-0182112 | AI Automation &amp; Workflow Engineering</div>
+  <input type="text" id="certInput" placeholder="Enter Certificate ID (e.g. 3SVK-C1-001)">
+  <button onclick="verifyCert()">Verify</button>
+  <div id="result" class="card"></div>
+
+  <script>
+    async function verifyCert() {
+      const id = document.getElementById('certInput').value.trim().toUpperCase();
+      const box = document.getElementById('result');
+      box.style.display = 'block';
+      box.className = 'card';
+      box.innerHTML = 'Checking...';
+
+      try {
+        const res = await fetch('certificates.json?t=' + Date.now());
+        const data = await res.json();
+        const match = data.find(r => (r.certificate_id || '').toUpperCase() === id);
+
+        if (match) {
+          box.className = 'card valid';
+          box.innerHTML = `
+            <h3>Verified ✅</h3>
+            <p><b>Certificate ID:</b> ${match.certificate_id}</p>
+            <p><b>Name:</b> ${match.name}</p>
+            <p><b>Institution:</b> ${match.college}</p>
+            <p><b>Role:</b> ${match.role}</p>
+            <p><b>Duration:</b> ${match.duration}</p>
+            <p><b>Status:</b> ${match.status}</p>
+          `;
+        } else {
+          box.className = 'card invalid';
+          box.innerHTML = `<h3>Not Found ❌</h3><p>No valid certificate found for ID: <b>${id}</b></p>`;
+        }
+      } catch (err) {
+        box.className = 'card invalid';
+        box.innerHTML = '<p>Error loading verification records. Try again shortly.</p>';
+      }
+    }
+
+    const urlId = new URLSearchParams(window.location.search).get('id');
+    if (urlId) {
+      document.getElementById('certInput').value = urlId;
+      verifyCert();
+    }
+  </script>
+</body>
+</html>
